@@ -1,17 +1,24 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using WebApplication2.Repos.Classes;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Numerics;
+using WebApplication2.Contexts;
+using WebApplication2.Enteties;
 using WebApplication2.Repos.Interfaces;
 
-namespace WebApplication2.Controllers
+namespace WebApplication2.Repos.Classes
 {
-    public class PlanController : Controller
+    public class PlanRepo : IPlanRepo
     {
-        private readonly IPlanRepo _planrepo = new PlanRepo();
+        private readonly GymDbContext _context;
 
-        public async Task<IActionResult> Index()
+        public PlanRepo(GymDbContext context)
         {
-            var plans = await _planrepo.GetAllAsync();
-            return View(plans);
+            _context = context;
+        }
+
+        public async Task<IEnumerable<Plan>> GetAllAsync(CancellationToken ct = default)
+        {
+            var plans = await _context.Plans.AsNoTracking().ToListAsync(ct);
+            return plans;
         }
     }
 }

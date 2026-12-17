@@ -1,4 +1,9 @@
-namespace WebApplication3
+using Microsoft.EntityFrameworkCore;
+using WebApplication2.Contexts;
+using WebApplication2.Repos.Classes;
+using WebApplication2.Repos.Interfaces;
+
+namespace WebApplication2
 {
     public class Program
     {
@@ -8,6 +13,11 @@ namespace WebApplication3
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IPlanRepo, PlanRepo>();
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
 
             var app = builder.Build();
 
@@ -25,6 +35,18 @@ namespace WebApplication3
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
+            app.MapControllerRoute
+                (name: "Products",
+                pattern: "{controller}/{action}/{id:int?}",
+                defaults: new
+                {
+                    controller = "Products",
+                    action = "GetProducts"
+
+                }
+                );
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
