@@ -20,5 +20,11 @@ namespace WebApplication2.Repos.Classes
             var plans = await _context.Plans.AsNoTracking().ToListAsync(ct);
             return plans;
         }
+
+        public async Task<Plan> GetPlanbyId(int id, CancellationToken ct = default)
+        {
+            var plan = await _context.Plans.FindAsync([id], ct);
+            return plan;
+        }
     }
 }
